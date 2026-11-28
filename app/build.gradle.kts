@@ -57,13 +57,13 @@ android {
 			isShrinkResources = true
 			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
-			// Set package names used in various XML files
-			resValue("string", "app_id", namespace!!)
-			resValue("string", "app_search_suggest_authority", "${namespace}.content")
-			resValue("string", "app_search_suggest_intent_data", "content://${namespace}.content/intent")
-
-			// Set flavored application name
-			resValue("string", "app_name", "@string/app_name_release")
+			val oomFix = providers.gradleProperty("oomfixRelease").orNull == "true"
+			if (oomFix) applicationIdSuffix = ".oomfix"
+			val packageName = namespace!! + applicationIdSuffix.orEmpty()
+			resValue("string", "app_id", packageName)
+			resValue("string", "app_search_suggest_authority", "${packageName}.content")
+			resValue("string", "app_search_suggest_intent_data", "content://${packageName}.content/intent")
+			resValue("string", "app_name", if (oomFix) "Jellyfin (OOM fix)" else "@string/app_name_release")
 
 			buildConfigField("boolean", "DEVELOPMENT", "false")
 
