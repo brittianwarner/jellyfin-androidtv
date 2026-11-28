@@ -33,6 +33,7 @@ import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.exoplayer.DefaultLoadControl;
+import org.jellyfin.playback.media3.exoplayer.PlaybackBufferBudgetKt;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.analytics.AnalyticsListener;
@@ -250,19 +251,13 @@ public class VideoManager {
         }
 
         BufferLength bufferLength = userPreferences.get(UserPreferences.Companion.getBufferLength());
-        DefaultLoadControl loadControl;
+        DefaultLoadControl.Builder loadControl = new DefaultLoadControl.Builder();
         if (bufferLength == BufferLength.LARGE) {
-            loadControl = new DefaultLoadControl.Builder()
-                    .setBufferDurationsMs(50_000, 120_000, 2_500, 5_000)
-                    .build();
+            loadControl.setBufferDurationsMs(50_000, 120_000, 2_500, 5_000);
         } else if (bufferLength == BufferLength.EXTRA_LARGE) {
-            loadControl = new DefaultLoadControl.Builder()
-                    .setBufferDurationsMs(80_000, 240_000, 5_000, 10_000)
-                    .build();
-        } else {
-            loadControl = new DefaultLoadControl();
+            loadControl.setBufferDurationsMs(80_000, 240_000, 5_000, 10_000);
         }
-        exoPlayerBuilder.setLoadControl(loadControl);
+        exoPlayerBuilder.setLoadControl(PlaybackBufferBudgetKt.applyPlaybackBufferBudget(loadControl, context).build());
 
         exoPlayerBuilder.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA)

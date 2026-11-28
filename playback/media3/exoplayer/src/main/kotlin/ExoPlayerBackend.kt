@@ -111,6 +111,7 @@ class ExoPlayerBackend(
 		}
 
 		val loadControl = DefaultLoadControl.Builder()
+			.applyPlaybackBufferBudget(context)
 			.setBufferDurationsMs(
 				exoPlayerOptions.minBufferDuration?.inWholeMilliseconds?.toInt() ?: DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
 				exoPlayerOptions.maxBufferDuration?.inWholeMilliseconds?.toInt() ?: DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
